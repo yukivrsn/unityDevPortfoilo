@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER_DEV // Unity Engine Architect & Game Developer 3D Portfolio</title>
+  <meta name="description" content="Interactive 3D WebGL Portfolio of a Senior Unity & C# Game Developer featuring playable arcade demos, live shaders, and Unity Engine Inspector interface.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,700;1,400&family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+  
+  <!-- CSS Styles -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="theme-cyberpunk">
+  <!-- 3D WebGL Background Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Scanline CRT Effect Overlay -->
+  <div class="crt-scanline-overlay"></div>
+
+  <!-- HUD Header Overlay -->
+  <header class="hud-header glass-card">
+    <div class="logo-group">
+      <div class="status-indicator"></div>
+      <div class="logo-text">
+        <span class="brand-title">CYBER_DEV<span class="accent-pink">.EXE</span></span>
+        <span class="brand-sub">UNITY ARCHITECT // C# & SHADER LAB</span>
+      </div>
+    </div>
+
+    <!-- Navigation Presets (Controls 3D Camera & View) -->
+    <nav class="hud-nav">
+      <button class="nav-btn active" data-view="room">
+        <span class="btn-icon">🌐</span>
+        <span class="btn-label">STUDIO ROOM</span>
+      </button>
+      <button class="nav-btn" data-view="arcade">
+        <span class="btn-icon">🕹️</span>
+        <span class="btn-label">ARCADE GAMES</span>
+      </button>
+      <button class="nav-btn" data-view="desk">
+        <span class="btn-icon">💻</span>
+        <span class="btn-label">C# CODE LAB</span>
+      </button>
+      <button class="nav-btn" data-view="trophies">
+        <span class="btn-icon">🏆</span>
+        <span class="btn-label">ACHIEVEMENTS</span>
+      </button>
+      <button class="nav-btn" data-view="contact">
+        <span class="btn-icon">📡</span>
+        <span class="btn-label">CONTACT TERMINAL</span>
+      </button>
+    </nav>
+
+    <!-- Top Tools -->
+    <div class="hud-tools">
+      <button id="unity-inspector-toggle-btn" class="tool-btn" title="Toggle Unity Engine Inspector Window">
+        <span class="inspector-icon">⚙️</span>
+        <span class="inspector-lbl">UNITY INSPECTOR</span>
+      </button>
+      <button id="sound-toggle-btn" class="tool-btn" title="Toggle Sound FX & Synth">
+        <span class="sound-icon">🔊</span>
+        <span class="sound-state">SFX ON</span>
+      </button>
+      <button id="theme-btn" class="tool-btn" title="Cycle Neon Color Theme">
+        <span class="theme-icon">🎨</span>
+        <span id="theme-name">CYBERPUNK</span>
+      </button>
+      <div class="fps-badge">
+        <span id="fps-val">60</span> FPS
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Floating Hint Bar -->
+  <div class="hud-hint glass-card" id="hud-hint">
+    <span class="hint-pulse">💡</span>
+    <span class="hint-text">Click any <strong>Arcade Cabinet</strong>, <strong>C# Monitor</strong>, or <strong>Floating Trophy</strong> in 3D space to inspect! Drag to orbit.</span>
+  </div>
+
+  <!-- Quick Floating Stats HUD -->
+  <aside class="hud-stats-sidebar glass-card">
+    <div class="stat-item">
+      <span class="stat-val">7+</span>
+      <span class="stat-lbl">Years Unity</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-val">14</span>
+      <span class="stat-lbl">Published Titles</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-val">250K+</span>
+      <span class="stat-lbl">Total Downloads</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-val">60 FPS</span>
+      <span class="stat-lbl">URP / HDRP</span>
+    </div>
+  </aside>
+
+  <!-- REAL-TIME UNITY ENGINE INSPECTOR OVERLAY PANEL -->
+  <div class="unity-inspector-panel glass-card" id="unity-inspector-panel">
+    <div class="inspector-header">
+      <div class="unity-logo-icon"></div>
+      <span class="inspector-title">UNITY 6 // INSPECTOR</span>
+      <button class="inspector-minimize" id="inspector-close-btn">&minus;</button>
+    </div>
+    <div class="inspector-body">
+      <div class="inspector-row header-row">
+        <span class="cube-icon">🧊</span>
+        <input type="text" id="insp-name" value="CyberRunner_Cabinet" readonly>
+        <span class="tag-badge" id="insp-tag">Untagged</span>
+      </div>
+
+      <!-- Transform Component -->
+      <div class="component-box">
+        <div class="comp-title">
+          <span>▼ Transform</span>
+        </div>
+        <div class="comp-body">
+          <div class="transform-row">
+            <span class="axis-lbl">Position</span>
+            <div class="vector3-inputs">
+              <span class="v-axis r">X</span><input type="text" id="insp-pos-x" value="-4.0">
+              <span class="v-axis g">Y</span><input type="text" id="insp-pos-y" value="0.0">
+              <span class="v-axis b">Z</span><input type="text" id="insp-pos-z" value="0.0">
+            </div>
+          </div>
+          <div class="transform-row">
+            <span class="axis-lbl">Rotation</span>
+            <div class="vector3-inputs">
+              <span class="v-axis r">X</span><input type="text" id="insp-rot-x" value="0°">
+              <span class="v-axis g">Y</span><input type="text" id="insp-rot-y" value="0°">
+              <span class="v-axis b">Z</span><input type="text" id="insp-rot-z" value="0°">
+            </div>
+          </div>
+          <div class="transform-row">
+            <span class="axis-lbl">Scale</span>
+            <div class="vector3-inputs">
+              <span class="v-axis r">X</span><input type="text" id="insp-scale-x" value="1.0">
+              <span class="v-axis g">Y</span><input type="text" id="insp-scale-y" value="1.0">
+              <span class="v-axis b">Z</span><input type="text" id="insp-scale-z" value="1.0">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mesh Renderer Component -->
+      <div class="component-box">
+        <div class="comp-title">
+          <span>▼ Mesh Renderer</span>
+        </div>
+        <div class="comp-body">
+          <div class="prop-row">
+            <span>Cast Shadows</span>
+            <span class="prop-val">On (Soft Shadow Map)</span>
+          </div>
+          <div class="prop-row">
+            <span>Render Pipeline</span>
+            <span class="prop-val cyan">Universal RP (URP)</span>
+          </div>
+          <div class="prop-row">
+            <span>Material Shader</span>
+            <span class="prop-val pink" id="insp-shader-name">Universal Render Pipeline/Lit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- C# Script Component -->
+      <div class="component-box">
+        <div class="comp-title">
+          <span>▼ C# Script Component</span>
+        </div>
+        <div class="comp-body">
+          <div class="prop-row">
+            <span>Script</span>
+            <span class="prop-val code-link" id="insp-script-name">ArcadeGameController.cs</span>
+          </div>
+          <div class="prop-row">
+            <span>Target Frame Rate</span>
+            <span class="prop-val green">144 FPS</span>
+          </div>
+          <div class="prop-row">
+            <span>Memory Allocation</span>
+            <span class="prop-val">0.0 KB / frame (GC Free)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAILS MODAL -->
+  <div class="modal-backdrop" id="project-modal">
+    <div class="modal-card glass-card">
+      <button class="modal-close" id="modal-close-btn">&times;</button>
+      <div class="modal-content-grid">
+        <div class="modal-media">
+          <img id="modal-img" src="./public/game1.jpg" alt="Game Preview">
+          <div class="media-overlay">
+            <button class="play-arcade-btn" id="modal-play-btn">
+              <span>🎮 INSERT COIN // PLAY MINI DEMO</span>
+            </button>
+          </div>
+        </div>
+        <div class="modal-info">
+          <div class="project-tags" id="modal-tags">
+            <span class="tag">UNITY 6</span>
+            <span class="tag">URP</span>
+            <span class="tag">C# JOB SYSTEM</span>
+            <span class="tag">STEAM</span>
+          </div>
+          <h2 class="project-title" id="modal-title">CYBER RUNNER 2099</h2>
+          <p class="project-desc" id="modal-desc">High-speed 3D synthwave arcade racer built in Unity URP using C# Job System & Burst Compiler for zero-allocation performance at 144 FPS.</p>
+          
+          <div class="tech-specs">
+            <h4>TECHNICAL HIGHLIGHTS</h4>
+            <ul id="modal-specs">
+              <li>Custom HLSL Speed Blur & Chromatic Aberration Shaders</li>
+              <li>Procedural Road Generation via ScriptableObjects</li>
+              <li>Photon Fusion 2.0 Real-time Multiplayer Integration</li>
+            </ul>
+          </div>
+
+          <div class="code-snippet-box">
+            <div class="code-header">
+              <span>⚡ C# Architecture Sample</span>
+              <button class="copy-code-btn" id="copy-code-btn">COPY</button>
+            </div>
+            <pre class="code-body"><code id="modal-code">// Object Pooling & ECS State Machine
+public class VehicleStateController : MonoBehaviour {
+    [SerializeField] private SpeedProfileSO _speedData;
+    private NativeArray<RigidBodyState> _physicsState;
+    
+    public void ExecuteSpeedBurst(float intensity) {
+        JobSystem.ScheduleBurstPhysics(_physicsState, intensity);
+    }
+}</code></pre>
+          </div>
+
+          <div class="modal-actions">
+            <a href="#" class="action-btn primary" id="modal-demo-link" target="_blank">🕹️ Launch WebGL Demo</a>
+            <a href="#" class="action-btn secondary" id="modal-github-link" target="_blank">💻 View C# Source</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE C# & SHADER LAB DRAWER -->
+  <div class="drawer-container glass-card" id="shader-lab-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span class="accent-cyan">⚡ C# & SHADER LAB</span> // REAL-TIME MATERIAL PARAMETERS
+      </div>
+      <button class="drawer-close" id="drawer-close-btn">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="shader-controls">
+        <div class="control-group">
+          <label for="slider-glow">Hologram Glow Intensity</label>
+          <input type="range" id="slider-glow" min="0.2" max="3.0" step="0.1" value="1.5">
+        </div>
+        <div class="control-group">
+          <label for="slider-speed">Plasma Rotation Speed</label>
+          <input type="range" id="slider-speed" min="0.1" max="5.0" step="0.1" value="1.5">
+        </div>
+        <div class="control-group">
+          <label for="slider-wireframe">Show Engine Wireframe</label>
+          <input type="checkbox" id="slider-wireframe">
+        </div>
+        <div class="control-group">
+          <label for="color-picker-neon">Neon Ambient Hue</label>
+          <input type="color" id="color-picker-neon" value="#00f0ff">
+        </div>
+      </div>
+
+      <div class="code-tab-container">
+        <div class="code-tabs">
+          <button class="tab-btn active" data-tab="shader">Dissolve.shader (HLSL)</button>
+          <button class="tab-btn" data-tab="dots">PlayerSystem.cs (DOTS)</button>
+          <button class="tab-btn" data-tab="so">AbilityData.cs (ScriptableObject)</button>
+        </div>
+        <div class="tab-content active" id="tab-shader">
+<pre><code>// Custom HLSL Edge Dissolve Shader for Unity URP
+Shader "Custom/URP_EdgeDissolve" {
+    Properties {
+        _MainTex ("Base Texture", 2D) = "white" {}
+        _NoiseTex ("Dissolve Noise", 2D) = "white" {}
+        _DissolveAmount ("Dissolve Cutoff", Range(0, 1)) = 0.5
+        [HDR] _EdgeColor ("Glow Edge Color", Color) = (0, 2, 4, 1)
+    }
+    SubShader {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        HLSLPROGRAM
+        // Custom Shader Graph node HLSL snippet
+        float noise = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, uv).r;
+        clip(noise - _DissolveAmount);
+        float edge = smoothstep(_DissolveAmount, _DissolveAmount + 0.05, noise);
+        half4 finalColor = lerp(_EdgeColor, baseColor, edge);
+        ENDHLSL
+    }
+}</code></pre>
+        </div>
+        <div class="tab-content" id="tab-dots">
+<pre><code>// Unity DOTS / C# Burst Compiled Movement System
+[BurstCompile]
+public partial struct PlayerMovementJob : IJobEntity {
+    public float DeltaTime;
+    public float MoveSpeed;
+
+    void Execute(ref LocalTransform transform, in PlayerInputData input) {
+        float3 moveDir = new float3(input.Direction.x, 0, input.Direction.y);
+        transform.Position += moveDir * MoveSpeed * DeltaTime;
+    }
+}</code></pre>
+        </div>
+        <div class="tab-content" id="tab-so">
+<pre><code>// Modular ScriptableObject Architecture for Ability Systems
+[CreateAssetMenu(fileName = "NewAbility", menuName = "CyberDev/Abilities/AbilityData")]
+public class AbilityDataSO : ScriptableObject {
+    public string AbilityName;
+    public float CooldownTime;
+    public GameObject ParticleVFXPrefab;
+    public AudioClip ActivationSFX;
+    
+    public virtual void TriggerAbility(GameObject instigator) {
+        // Modular polymorphic execution logic
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT TERMINAL MODAL -->
+  <div class="modal-backdrop" id="contact-modal">
+    <div class="modal-card glass-card contact-card">
+      <button class="modal-close" id="contact-close-btn">&times;</button>
+      <div class="terminal-header">
+        <span class="term-dot red"></span>
+        <span class="term-dot yellow"></span>
+        <span class="term-dot green"></span>
+        <span class="term-title">terminal://cyber_dev/contact.sh</span>
+      </div>
+      <div class="terminal-body">
+        <p class="term-prompt">&gt; INITIALIZING ENCRYPTED COMMS CHANNEL...</p>
+        <p class="term-text">Open for Senior Unity Engineering, Game Architecture Consulting, and XR/Shader Contracts.</p>
+        
+        <form id="contact-form" onsubmit="event.preventDefault(); alert('Message sent directly to Unity Dev Terminal! Thank you.');">
+          <div class="form-group">
+            <label>&gt; SENDER_NAME:</label>
+            <input type="text" placeholder="e.g. Alex Mercer (Studio Recruiter)" required>
+          </div>
+          <div class="form-group">
+            <label>&gt; SENDER_EMAIL:</label>
+            <input type="email" placeholder="alex@gamestudio.com" required>
+          </div>
+          <div class="form-group">
+            <label>&gt; MESSAGE_PAYLOAD:</label>
+            <textarea rows="4" placeholder="Hi! We love your 3D portfolio and want to discuss a Unity lead role..." required></textarea>
+          </div>
+          <button type="submit" class="action-btn primary full-width">⚡ TRANSMIT MESSAGE</button>
+        </form>
+
+        <div class="terminal-links">
+          <a href="mailto:unity.architect@cyberdev.io" class="term-link">📧 Email Direct</a>
+          <a href="https://github.com" target="_blank" class="term-link">🐙 GitHub Repos</a>
+          <a href="https://linkedin.com" target="_blank" class="term-link">💼 LinkedIn Profile</a>
+          <a href="#" class="term-link" onclick="alert('Downloading Unity Developer Resume PDF...'); return false;">📄 Resume PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYABLE ARCADE MINI-GAME CANVAS OVERLAY -->
+  <div class="arcade-overlay" id="arcade-game-overlay">
+    <div class="arcade-cabinet-frame glass-card">
+      <div class="arcade-header">
+        <span>🕹️ RETRO SPACE DEFENDER // PLAYABLE 3D DEMO</span>
+        <button class="modal-close" id="arcade-exit-btn">&times;</button>
+      </div>
+      <div class="arcade-game-container">
+        <canvas id="mini-game-canvas"></canvas>
+        <div class="game-hud">
+          <div class="hud-element">SCORE: <span id="game-score">00000</span></div>
+          <div class="hud-element">HEALTH: <span id="game-health">100%</span></div>
+          <div class="hud-element controls-tip">CONTROLS: [A / D] Move | [SPACE] Fire Laser</div>
+        </div>
+        <div id="game-over-screen" class="game-over-screen hidden">
+          <h2>GAME OVER</h2>
+          <p>FINAL SCORE: <span id="final-score">0</span></p>
+          <button class="action-btn primary" id="game-restart-btn">🔄 INSERT COIN / RESTART</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
